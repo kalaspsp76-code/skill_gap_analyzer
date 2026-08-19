@@ -1,0 +1,198 @@
+from flask import Flask, render_template, request
+
+app = Flask(__name__)
+
+
+# Skills required for different job roles
+ROLE_SKILLS = {
+    "Python Developer": [
+        "Python",
+        "SQL",
+        "Git",
+        "Django",
+        "REST API"
+    ],
+
+    "Web Developer": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "Git",
+        "Responsive Design"
+    ],
+
+    "Data Analyst": [
+        "Python",
+        "SQL",
+        "Excel",
+        "Power BI",
+        "Statistics"
+    ],
+
+    "Full Stack Developer": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "Python",
+        "Django",
+        "SQL",
+        "Git",
+        "REST API"
+    ]
+}
+
+
+# Learning resources
+LEARNING_RESOURCES = {
+
+    "Python": {
+        "description": "Learn Python programming and practice with projects.",
+        "url": "https://docs.python.org/3/tutorial/"
+    },
+
+    "SQL": {
+        "description": "Learn SQL queries, databases, joins, and data manipulation.",
+        "url": "https://www.w3schools.com/sql/"
+    },
+
+    "Git": {
+        "description": "Learn Git version control and essential Git commands.",
+        "url": "https://git-scm.com/doc"
+    },
+
+    "Django": {
+        "description": "Learn Django fundamentals and build web applications.",
+        "url": "https://docs.djangoproject.com/en/6.1/intro/"
+    },
+
+    "REST API": {
+        "description": "Learn HTTP methods, JSON, APIs, and API integration.",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP"
+    },
+
+    "HTML": {
+        "description": "Learn HTML structure, elements, forms, and semantic HTML.",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTML"
+    },
+
+    "CSS": {
+        "description": "Learn CSS styling, layouts, Flexbox, Grid, and responsive design.",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/CSS"
+    },
+
+    "JavaScript": {
+        "description": "Learn JavaScript fundamentals, DOM manipulation, and events.",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript"
+    },
+
+    "Responsive Design": {
+        "description": "Learn responsive layouts and mobile-friendly web design.",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development"
+    },
+
+    "Excel": {
+        "description": "Learn spreadsheets, formulas, charts, and data analysis.",
+        "url": "https://support.microsoft.com/excel"
+    },
+
+    "Power BI": {
+        "description": "Learn Power BI data preparation, visualization, and reporting.",
+        "url": "https://learn.microsoft.com/en-us/training/powerplatform/power-bi/"
+    },
+
+    "Statistics": {
+        "description": "Learn statistics, probability, averages, and data interpretation.",
+        "url": "https://www.khanacademy.org/math/statistics-probability"
+    }
+}
+
+
+@app.route("/", methods=["GET", "POST"])
+def home():
+
+    result = None
+
+    if request.method == "POST":
+
+        role = request.form.get("role", "")
+
+        skills_input = request.form.get("skills", "")
+
+        # Convert user input into a clean list
+        user_skills = [
+            skill.strip().lower()
+            for skill in skills_input.split(",")
+            if skill.strip()
+        ]
+
+        # Get required skills for selected role
+        required_skills = ROLE_SKILLS.get(role, [])
+
+        # Skills user already has
+        existing_skills = [
+            skill
+            for skill in required_skills
+            if skill.lower() in user_skills
+        ]
+
+        # Skills user is missing
+        missing_skills = [
+            skill
+            for skill in required_skills
+            if skill.lower() not in user_skills
+        ]
+
+        # Calculate skill match percentage
+        if required_skills:
+            match_percentage = round(
+                (len(existing_skills) / len(required_skills)) * 100
+            )
+        else:
+            match_percentage = 0
+
+        # Create learning recommendations
+        priorities = []
+
+        for index, skill in enumerate(missing_skills):
+
+            if index < 2:
+                priority = "High"
+
+            elif index < 4:
+                priority = "Medium"
+
+            else:
+                priority = "Low"
+
+            resource = LEARNING_RESOURCES.get(
+                skill,
+                {
+                    "description": "Practice this skill through projects and tutorials.",
+                    "url": "#"
+                }
+            )
+
+            priorities.append({
+                "skill": skill,
+                "priority": priority,
+                "resource": resource["description"],
+                "url": resource["url"]
+            })
+
+        # Store all results
+        result = {
+            "role": role,
+            "existing_skills": existing_skills,
+            "missing_skills": missing_skills,
+            "match_percentage": match_percentage,
+            "priorities": priorities
+        }
+
+    return render_template(
+        "index.html",
+        result=result
+    )
+
+
+if __name__ == "__main__":
+    app.run(debug=True)
