@@ -1,6 +1,25 @@
 from flask import Flask, render_template, request
+from flask_sqlalchemy import SQLAlchemy
+from datetime import datetime
 
 app = Flask(__name__)
+
+# SQLite database configuration
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///database.db"
+app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+
+db = SQLAlchemy(app)
+
+
+# Database model for skill gap analysis
+class Analysis(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    role = db.Column(db.String(100), nullable=False)
+    candidate_skills = db.Column(db.Text, nullable=False)
+    matching_skills = db.Column(db.Text, nullable=False)
+    missing_skills = db.Column(db.Text, nullable=False)
+    match_percentage = db.Column(db.Integer, nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
 
 # Skills required for different job roles
@@ -115,7 +134,6 @@ def home():
     if request.method == "POST":
 
         role = request.form.get("role", "")
-
         skills_input = request.form.get("skills", "")
 
         # Convert user input into a clean list
@@ -157,10 +175,8 @@ def home():
 
             if index < 2:
                 priority = "High"
-
             elif index < 4:
                 priority = "Medium"
-
             else:
                 priority = "Low"
 
@@ -179,6 +195,18 @@ def home():
                 "url": resource["url"]
             })
 
+        # Save analysis to SQLite database
+        analysis = Analysis(
+            role=role,
+            candidate_skills=", ".join(user_skills),
+            matching_skills=", ".join(existing_skills),
+            missing_skills=", ".join(missing_skills),
+            match_percentage=match_percentage
+        )
+
+        db.session.add(analysis)
+        db.session.commit()
+
         # Store all results
         result = {
             "role": role,
@@ -192,6 +220,11 @@ def home():
         "index.html",
         result=result
     )
+
+
+# Create database tables
+with app.app_context():
+    db.create_all()
 
 
 if __name__ == "__main__":
