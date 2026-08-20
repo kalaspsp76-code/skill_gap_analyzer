@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Analysis History | Skill Gap Analyzer</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+            padding: 30px;
+        }
+        
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .back {
+            display: inline-block;
+            margin-bottom: 20px;
+            text-decoration: none;
+            color: #2563eb;
+            font-weight: bold;
+        }
+        
+        .analysis-card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+        
+        .analysis-card h2 {
+            margin-top: 0;
+        }
+        
+        .skills {
+            margin: 10px 0;
+        }
+        
+        .match {
+            font-size: 20px;
+            font-weight: bold;
+        }
+        
+        .empty {
+            text-align: center;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <a href="/" class="back">← Back to Analyzer</a>
+
+        <h1>📊 Analysis History</h1>
+
+        {% if analyses %} {% for analysis in analyses %}
+
+        <div class="analysis-card">
+
+            <h2>{{ analysis.role }}</h2>
+
+            <p class="match">
+                Match Percentage: {{ analysis.match_percentage }}%
+            </p>
+
+            <div class="skills">
+                <strong>Candidate Skills:</strong> {{ analysis.candidate_skills }}
+            </div>
+
+            <div class="skills">
+                <strong>Matching Skills:</strong> {{ analysis.matching_skills or "None" }}
+            </div>
+
+            <div class="skills">
+                <strong>Missing Skills:</strong> {{ analysis.missing_skills or "None" }}
+            </div>
+
+            <p>
+                <strong>Analyzed:</strong> {{ analysis.created_at.strftime("%d %B %Y, %I:%M %p") }}
+            </p>
+
+        </div>
+
+        {% endfor %} {% else %}
+
+        <div class="empty">
+            <h2>No analysis history yet.</h2>
+            <p>Submit a skill analysis first.</p>
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</body>
+
+</html>

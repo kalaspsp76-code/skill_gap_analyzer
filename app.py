@@ -222,6 +222,26 @@ def home():
     )
 
 
+    return render_template(
+        "index.html",
+        result=result
+    )
+
+
+# Analysis history
+@app.route("/history")
+def history():
+
+    analyses = Analysis.query.order_by(
+        Analysis.created_at.desc()
+    ).all()
+
+    return render_template(
+        "history.html",
+        analyses=analyses
+    )
+
+
 # Create database tables
 with app.app_context():
     db.create_all()
