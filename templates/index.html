@@ -300,13 +300,12 @@
 
         <div class="card">
 
-            <form method="POST">
-
-                <label for="role">
+            <form method="POST" enctype="multipart/form-data"></form>
+            <label for="role">
                     Select Your Target Role
                 </label>
 
-                <select name="role" id="role" required>
+            <select name="role" id="role" required>
 
                     <option value="">
                         -- Select a Role --
@@ -331,14 +330,22 @@
                 </select>
 
 
-                <label for="skills">
+            <label for="skills">
                     Enter Your Current Skills
                 </label>
 
-                <textarea name="skills" id="skills" placeholder="Example: Python, HTML, CSS, Git" required></textarea>
+            <textarea name="skills" id="skills" placeholder="Example: Python, HTML, CSS, Git" required></textarea>
+            <div class="form-group">
+                <label for="resume">📄 Upload Resume (PDF)</label>
 
+                <input type="file" id="resume" name="resume" accept=".pdf">
 
-                <button type="submit">
+                <small>
+        Upload your resume in PDF format to automatically detect skills.
+    </small>
+            </div>
+
+            <button type="submit">
                     Analyze Skill Gap
                 </button>
 

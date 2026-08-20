@@ -1,4 +1,5 @@
 from flask import Flask, render_template, request
+from PyPDF2 import PdfReader
 from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime
 
@@ -136,6 +137,25 @@ def home():
         role = request.form.get("role", "")
         skills_input = request.form.get("skills", "")
 
+        # Read uploaded resume
+        resume = request.files.get("resume")
+
+        if resume and resume.filename:
+            if resume.filename.lower().endswith(".pdf"):
+
+                reader = PdfReader(resume)
+
+                resume_text = ""
+
+                for page in reader.pages:
+                    text = page.extract_text()
+
+                    if text:
+                        resume_text += text + "\n"
+
+                # Add resume text to skills input
+                skills_input += " " + resume_text
+
         # Convert user input into a clean list
         user_skills = [
             skill.strip().lower()
@@ -175,8 +195,10 @@ def home():
 
             if index < 2:
                 priority = "High"
+
             elif index < 4:
                 priority = "Medium"
+
             else:
                 priority = "Low"
 
@@ -220,13 +242,6 @@ def home():
         "index.html",
         result=result
     )
-
-
-    return render_template(
-        "index.html",
-        result=result
-    )
-
 
 # Analysis history
 @app.route("/history")
